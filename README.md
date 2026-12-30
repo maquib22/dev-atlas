@@ -1,36 +1,67 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Dev Atlas
 
-## Getting Started
+A learning workspace for software developers, starting with JavaScript fundamentals, practical exercises, interview preparation, and learning progress.
 
-First, run the development server:
+## Tech stack
+
+- Next.js App Router and React
+- TypeScript (strict mode)
+- Tailwind CSS
+- ESLint
+- npm with the committed lockfile
+
+## Local development
+
+Use Node.js 20.9 or later (a supported LTS release is recommended).
 
 ```bash
+npm ci --legacy-peer-deps
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+The current starter's ESLint 10 dependency exceeds some lint plugins' declared peer ranges, so the install command temporarily uses `--legacy-peer-deps`. Revisit the dependency versions when those plugins support ESLint 10 or a compatible version can be pinned.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Open http://localhost:3000 in a browser.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Quality checks
 
-## Learn More
+```bash
+npm run lint       # ESLint
+npm run typecheck  # Generate Next.js route types, then check TypeScript
+npm run check      # Run both checks
+npm run build      # Production build
+```
 
-To learn more about Next.js, take a look at the following resources:
+## Project structure
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```text
+src/
+  app/             # Routes, root layout, global styles
+public/            # Static assets
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+As features are added, shared UI will live in `src/components/` and learning modules in `src/features/`. Keep route files focused on composing features rather than storing lesson data.
 
-## Deploy on Vercel
+## Git workflow
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- `main`: stable releases
+- `dev`: integration branch
+- `feature/*`: one focused feature or change per branch, created from `dev`
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Start each task from an up-to-date `dev`:
+
+```bash
+git switch dev
+git pull --ff-only origin dev
+git switch -c feature/<task-name>
+```
+
+Run checks, commit meaningful changes, push the feature branch, and open a pull request into `dev`. Merge tested releases from `dev` into `main` through a separate pull request.
+
+## Initial roadmap
+
+1. Project setup and checks
+2. Shared application layout and navigation
+3. JavaScript curriculum and topic roadmap
+4. Lessons and interactive exercises
+5. Learning progress tracking
