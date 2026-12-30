@@ -54,6 +54,10 @@ console.log(calculateTotal(250, 2));`,
     quiz: [
       { question: "What happens when a function is called?", options: ["Its execution context is pushed onto the call stack", "A new browser thread is always created", "The global context is deleted", "All local variables become global"], answer: 0, explanation: "An ordinary synchronous function call pushes a context onto the call stack. It is removed when the call returns." },
       { question: "What happens when you access a let binding before initialization?", options: ["It evaluates to null", "It evaluates to undefined", "A ReferenceError is thrown", "The declaration runs immediately"], answer: 2, explanation: "The binding exists but is uninitialized during the temporal dead zone, so accessing it throws a ReferenceError." },
+      {"question": "A calls B, then B calls C. While C runs, which call is on top of the stack?", "options": ["A", "B", "C", "All three share one frame"], "answer": 2, "explanation": "The most recent active call is C. After it returns, B resumes."},
+      {"question": "What does function f() { console.log(x); var x = 7; } print when called?", "options": ["7", "undefined", "ReferenceError", "null"], "answer": 1, "explanation": "The local var binding starts as undefined. The assignment happens after the log."},
+      {"question": "What does console.log(double(3)); function double(n) { return n * 2; } print?", "options": ["ReferenceError", "undefined", "3", "6"], "answer": 3, "explanation": "A function declaration is initialized before the surrounding statements execute."},
+      {"question": "Why can a recursive function with no stopping condition overflow the stack?", "options": ["Each nested call can add a frame before the previous call returns", "It creates a browser tab per call", "It deletes the caller", "It waits for a timer"], "answer": 0, "explanation": "Without a base case, ordinary recursive calls can accumulate until the engine reaches its stack limit."},
     ],
     interview: ["Explain the relationship between execution contexts and the call stack.", "How do var, let, const and function declarations differ before execution?", "What causes a stack overflow in recursive JavaScript?"]
   },
@@ -81,7 +85,14 @@ console.log(typeof total);
 product.price = 300;
 console.log(product.price);`,
     challenge: { title: "Normalize a price", instructions: "Implement normalizePrice(value). Convert a numeric string or number to a number. Return 0 for invalid or negative values.", starter: "function normalizePrice(value) {\n  // Write your implementation here.\n}", tests: 'return [{ name: "Numeric string", pass: normalizePrice("250") === 250 }, { name: "Number", pass: normalizePrice(15) === 15 }, { name: "Invalid", pass: normalizePrice("oops") === 0 }, { name: "Negative", pass: normalizePrice(-20) === 0 }];', hint: "Use Number(value), Number.isFinite(), and a condition for negative values." },
-    quiz: [{ question: "Can you change a property of an object assigned to const?", options: ["No, const freezes every object", "Yes, unless the object itself prevents mutation", "Only inside a function"], answer: 1, explanation: "Const prevents reassignment of the binding, not mutation of the object." }],
+    quiz: [
+      { question: "Can you change a property of an object assigned to const?", options: ["No, const freezes every object", "Yes, unless the object itself prevents mutation", "Only inside a function"], answer: 1, explanation: "Const prevents reassignment of the binding, not mutation of the object." },
+      {"question": "What does let price = 250; let copy = price; copy = 300; console.log(price); print?", "options": ["300", "250", "undefined", "TypeError"], "answer": 1, "explanation": "Numbers are primitive values. Reassigning copy leaves price unchanged."},
+      {"question": "What is the result of 5 === '5'?", "options": ["true", "undefined", "TypeError", "false"], "answer": 3, "explanation": "Strict equality compares types without converting the string to a number."},
+      {"question": "What does const a = { stock: 5 }; const b = a; b.stock--; console.log(a.stock); print?", "options": ["4", "5", "6", "TypeError"], "answer": 0, "explanation": "Both bindings refer to the same object. The update through b is visible through a."},
+      {"question": "An API returns the string '0'. What does Boolean('0') return?", "options": ["false", "0", "true", "NaN"], "answer": 2, "explanation": "Every nonempty string is truthy. Convert the value to a number first if zero should count as false."},
+      {"question": "What is printed by let value = 10; value = 'sold'; console.log(typeof value);?", "options": ["number", "string", "object", "TypeError"], "answer": 1, "explanation": "A let binding can be reassigned. typeof reports the type of its current value."},
+    ],
     interview: ["Explain the difference between a binding and a value.", "Why does typeof null return object?"]
   },
   {
@@ -102,7 +113,14 @@ console.log(first());
 console.log(first());
 console.log(second());`,
     challenge: { title: "Build a counter factory", instructions: "Implement createCounter(start). Return a function that increments its private value by one and returns the new value. Independent counters must not share state.", starter: "function createCounter(start = 0) {\n  // Write your implementation here.\n}", tests: 'const a = createCounter(0); const b = createCounter(10); return [{ name: "Returns a function", pass: typeof a === "function" }, { name: "Retains state", pass: a() === 1 && a() === 2 }, { name: "Independent instances", pass: b() === 11 && a() === 3 }];', hint: "Declare a local variable initialized to start, then return a function that increments it." },
-    quiz: [{ question: "Where does a closure obtain its surrounding bindings?", options: ["From the caller's scope", "From the scope where the function was defined", "Only from global variables"], answer: 1, explanation: "JavaScript uses lexical scope, so closures reference the environment where the function was created." }],
+    quiz: [
+      { question: "Where does a closure obtain its surrounding bindings?", options: ["From the caller's scope", "From the scope where the function was defined", "Only from global variables"], answer: 1, explanation: "JavaScript uses lexical scope, so closures reference the environment where the function was created." },
+      {"question": "What does let n = 1; const read = () => n; n = 4; console.log(read()); print?", "options": ["1", "undefined", "4", "ReferenceError"], "answer": 2, "explanation": "The closure reads the current value of the binding when called."},
+      {"question": "Given function make() { let n = 0; return () => ++n; }, what does const a = make(), b = make(); console.log(a(), a(), b()); print?", "options": ["1 2 1", "1 2 3", "1 1 1", "0 1 0"], "answer": 0, "explanation": "Each factory call creates its own n. Only the first two calls share the same counter."},
+      {"question": "What does const x = 1; function read() { return x; } function run() { const x = 9; return read(); } console.log(run()); print?", "options": ["9", "undefined", "ReferenceError", "1"], "answer": 3, "explanation": "read resolves x in its defining scope. The local x in run belongs to a different scope."},
+      {"question": "A loop stores callbacks using for (var i = 0; i < 3; i++) callbacks.push(() => i). What do they return when called after the loop?", "options": ["0, 1, 2", "3, 3, 3", "2, 2, 2", "undefined each time"], "answer": 1, "explanation": "All callbacks share one var binding. The loop ends when i reaches 3. A let loop would create separate iteration bindings."},
+      {"question": "Two functions returned by one factory both access the same local count. If one increments count, what does the other read?", "options": ["The initial value forever", "An unrelated copy", "The updated value", "A ReferenceError"], "answer": 2, "explanation": "Functions created in the same invocation can share a captured binding even after the factory returns."},
+    ],
     interview: ["How can closures implement private state?", "Why might retaining a closure increase memory usage?"]
   }
 ];
