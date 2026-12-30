@@ -65,3 +65,15 @@ Run checks, commit meaningful changes, push the feature branch, and open a pull 
 3. JavaScript curriculum and topic roadmap
 4. Lessons and interactive exercises
 5. Learning progress tracking
+
+## Learning workspace prototype
+
+The initial responsive layout includes three JavaScript lessons, editable code examples, implementation tests, quizzes, a topic search, light/dark themes, and browser-local notes and progress.
+
+Run the educational code-runner unit tests with:
+
+```bash
+npm test
+```
+
+The playground runs synchronous JavaScript in a fresh browser Web Worker with a two-second timeout. Its script response disables network connections via Content Security Policy; it is intended for trusted personal practice, not an adversarial multi-user sandbox. Do not paste secrets or unknown code. Async exercise support, durable server-side progress, and a full syntax-highlighted editor are future features.
