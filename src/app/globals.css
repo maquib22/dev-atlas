@@ -205,3 +205,15 @@ button.topic-link:hover { color: var(--text); background: var(--surface-hover); 
   .compact-index nav { display: flex; gap: 12px; flex-wrap: wrap; padding-top: 12px; }
   .compact-index nav a { color: var(--accent); }
 }
+
+.module-list { margin-block: 8px; }
+.track .module > summary { gap: 6px; font-size: 13px; padding: 9px 6px; min-height: 42px; }
+.module > summary::before { content: "›"; color: var(--muted); font-size: 18px; }
+.module[open] > summary::before { transform: rotate(90deg); }
+.module small { margin-left: auto; font-size: 10px; color: var(--muted); white-space: nowrap; font-weight: 500; }
+.module .topic-list { margin: 2px 0 10px 10px; padding-left: 4px; }
+.module .topic-link.planned { opacity: 1; font-size: 12px; }
+.lesson-pager { display: flex; justify-content: space-between; gap: 16px; margin-top: 24px; }
+.lesson-pager button { text-align: left; color: var(--accent); font-weight: 600; font-size: 14px; }
+.lesson-pager small { display: block; color: var(--muted); font-weight: 400; }
+.lesson-pager button[data-direction="1"] { margin-left: auto; text-align: right; }

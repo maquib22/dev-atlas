@@ -1,8 +1,7 @@
 "use client";
 
-import { lessons } from "@/features/javascript/lessons";
+import { curriculum } from "@/features/javascript/lessons";
 
-const upcoming = ["Arrays & objects", "Functions", "Prototypes & inheritance", "Async JavaScript", "Browser APIs", "Performance & patterns"];
 const tracks = [{ icon: "⚛", name: "React", color: "#22d3ee" }, { icon: "TS", name: "TypeScript", color: "#60a5fa" }, { icon: "N", name: "Next.js", color: "currentColor" }, { icon: "JS", name: "Node.js", color: "#76ca84" }, { icon: "◇", name: "DSA", color: "#a78bfa" }, { icon: "⌘", name: "System Design", color: "#fb923c" }];
 
 export function TopicSidebar({ active, completed, open, close, select }: { active: string; completed: string[]; open: boolean; close: () => void; select: (id: string) => void }) {
@@ -13,9 +12,35 @@ export function TopicSidebar({ active, completed, open, close, select }: { activ
         <div className="sidebar-top"><span className="eyebrow">Learning tracks</span><button className="icon-button drawer-close" aria-label="Close navigation" onClick={close}>×</button></div>
         <details open className="track active-track">
           <summary><span className="track-icon js-icon">JS</span> JavaScript <span className="track-arrow">⌄</span></summary>
-          <nav aria-label="JavaScript topics" className="topic-list">
-            {[lessons[1], lessons[0], lessons[2]].map(l => <button key={l.id} className={`topic-link ${active === l.id ? "selected" : ""}`} aria-current={active === l.id ? "page" : undefined} onClick={() => select(l.id)}><span className={`topic-dot ${completed.includes(l.id) ? "complete" : ""}`}>{completed.includes(l.id) ? "✓" : ""}</span>{l.title}</button>)}
-            {upcoming.map(title => <span className="topic-link planned" key={title}><span className="topic-dot"/>{title}<span className="planned-symbol" title="Planned lesson">·</span></span>)}
+          <nav aria-label="JavaScript topics" className="module-list">
+            {curriculum.map(module => {
+              const available = module.topics.filter(topic => topic.lesson);
+              const done = available.filter(topic => completed.includes(topic.id)).length;
+              return (
+                <details key={module.title} className="module"
+                  open={available.some(topic => topic.id === active)}>
+                  <summary>
+                    <span>{module.title}</span>
+                    <small>{available.length ? `${done}/${available.length} done` : "Planned"}</small>
+                  </summary>
+                  <div className="topic-list">
+                    {module.topics.map(({ id, title, lesson }) => lesson ? (
+                      <button key={id} className={`topic-link ${active === id ? "selected" : ""}`}
+                        aria-current={active === id ? "page" : undefined} onClick={() => select(id)}>
+                        <span className={`topic-dot ${completed.includes(id) ? "complete" : ""}`}>
+                          {completed.includes(id) ? "✓" : ""}
+                        </span>
+                        {title}
+                      </button>
+                    ) : (
+                      <span key={id} className="topic-link planned">
+                        {title}{available.length > 0 && <small>Planned</small>}
+                      </span>
+                    ))}
+                  </div>
+                </details>
+              );
+            })}
           </nav>
         </details>
         {tracks.map(t => <details key={t.name} className="track"><summary><span className="track-icon" style={{color:t.color}}>{t.icon}</span>{t.name}<span className="track-arrow">⌄</span></summary><p className="track-note">Coming in a future learning track.</p></details>)}

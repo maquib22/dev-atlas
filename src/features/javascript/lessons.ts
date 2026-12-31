@@ -1,3 +1,5 @@
+import modules from "./curriculum.json";
+
 export type Lesson = {
   id: string;
   title: string;
@@ -11,7 +13,7 @@ export type Lesson = {
   interview: string[];
 };
 
-export const lessons: Lesson[] = [
+const published: Lesson[] = [
   {
     id: "execution-context",
     title: "Execution context",
@@ -134,3 +136,14 @@ export const sections = [
   { id: "interview", label: "Interview questions" },
   { id: "notes", label: "My notes" },
 ];
+
+const byId = new Map(published.map(lesson => [lesson.id, lesson]));
+
+export const curriculum = modules.map(module => ({
+  title: module.title,
+  topics: module.topics.map(topic => ({ ...topic, lesson: byId.get(topic.id) })),
+}));
+
+export const lessons = curriculum.flatMap(module =>
+  module.topics.flatMap(topic => topic.lesson ? [topic.lesson] : [])
+);

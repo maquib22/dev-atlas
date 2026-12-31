@@ -37,7 +37,7 @@ function Quiz({ lesson }: { lesson: Lesson }) {
   </div>;
 }
 
-function LessonContent({ lesson, complete, toggleComplete, currentSection }: { lesson: Lesson; complete: boolean; toggleComplete: () => void; currentSection: string }) {
+function LessonContent({ selectLesson, lesson, complete, toggleComplete, currentSection }: { selectLesson: (id: string) => void; lesson: Lesson; complete: boolean; toggleComplete: () => void; currentSection: string }) {
   const [notes, setNotes] = useStored(`dev-atlas-notes-${lesson.id}`, "");
   const [step, setStep] = useState(0);
   return <main id="overview" className="lesson-main">
@@ -49,7 +49,7 @@ function LessonContent({ lesson, complete, toggleComplete, currentSection }: { l
     <nav className="lesson-tabs" aria-label="Lesson activities">{[{id:"overview",label:"Learn"},{id:"examples",label:"Examples"},{id:"practice",label:"Practice"},{id:"quiz",label:"MCQ"},{id:"notes",label:"Notes"}].map(t=><a key={t.id} href={`#${t.id}`} className={currentSection === t.id || (t.id==="overview" && currentSection==="mental-model") ? "tab-active" : undefined}>{t.label}</a>)}</nav>
     <details className="compact-index"><summary>On this page</summary><nav aria-label="Lesson sections">{sections.map(s=><a href={`#${s.id}`} key={s.id}>{s.label}</a>)}</nav></details>
     <section className="lesson-section intro-section">
-      <h2>What is {lesson.title.toLowerCase()}?</h2>
+      <h2>Overview</h2>
       {lesson.paragraphs.map(p => <p key={p}>{p}</p>)}
       <div className="insight"><span className="insight-icon">↳</span><div><strong>Think like the engine</strong><p>Trace one operation at a time. Predict the result before you run the code.</p></div></div>
     </section>
@@ -75,6 +75,16 @@ function LessonContent({ lesson, complete, toggleComplete, currentSection }: { l
     <section className="lesson-section" id="interview"><h2>Interview questions</h2><ul className="interview-list">{lesson.interview.map(q => <li key={q}>{q}</li>)}</ul></section>
     <section className="lesson-section" id="notes"><h2>My notes</h2><label className="small-muted" htmlFor="lesson-notes">Saved in this browser</label><textarea id="lesson-notes" className="notes-input" rows={5} placeholder="Summarize the concept in your own words..." value={notes} onChange={e=>setNotes(e.target.value)}/></section>
     <div className="complete-bar"><div><strong>{complete ? "Lesson completed" : "Finished this lesson?"}</strong><p className="muted">{complete ? "You can revisit it anytime." : "Mark it complete after practicing and checking your answers."}</p></div><button className={complete ? "secondary-button" : "primary-button"} onClick={toggleComplete}>{complete ? "✓ Completed · Undo" : "Mark complete →"}</button></div>
+    <nav className="lesson-pager" aria-label="Published lesson navigation">
+      {lessons.map((item, index) => {
+        const offset = index - lessons.indexOf(lesson);
+        if (Math.abs(offset) !== 1) return null;
+        return <button data-direction={offset} key={item.id} onClick={() => selectLesson(item.id)}>
+          <small>{offset < 0 ? "← Previous lesson" : "Next lesson →"}</small>
+          {item.title}
+        </button>;
+      })}
+    </nav>
   </main>;
 }
 
@@ -116,7 +126,7 @@ export function LessonWorkspace() {
     <LearningHeader theme={theme} toggleTheme={()=>setTheme(theme==="dark" ? "light" : "dark")} openMenu={()=>setMenuOpen(true)} selectLesson={select}/>
     <div className="learning-grid">
       <TopicSidebar active={active} completed={completed} open={menuOpen} close={()=>setMenuOpen(false)} select={select}/>
-      <LessonContent key={active} lesson={lesson} complete={completed.includes(active)} toggleComplete={toggleComplete} currentSection={currentSection}/>
+      <LessonContent selectLesson={select} key={active} lesson={lesson} complete={completed.includes(active)} toggleComplete={toggleComplete} currentSection={currentSection}/>
       <PageIndex completed={completed} currentSection={currentSection}/>
     </div>
   </div>;
